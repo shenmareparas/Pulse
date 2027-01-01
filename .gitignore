@@ -15,3 +15,8 @@ bin/
 obj/
 *.xcodeproj/
 .DS_Store
+
+*.apk
+*.aab
+google-services.json
+client_secret*.json
