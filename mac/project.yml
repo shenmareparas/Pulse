@@ -1,0 +1,51 @@
+name: Pulse
+options:
+  deploymentTarget:
+    macOS: '14.0'
+settings:
+  SWIFT_VERSION: '5.0'
+  CODE_SIGN_STYLE: Automatic
+  ENABLE_USER_SCRIPT_SANDBOXING: NO
+  MARKETING_VERSION: '1.0'
+  CURRENT_PROJECT_VERSION: 1
+targets:
+  Pulse:
+    type: application
+    platform: macOS
+    sources:
+      - Main.swift
+      - Shared.swift
+      - ../shared/assets/studio.json
+    dependencies:
+      - target: PulseWidgets
+    info:
+      path: App.plist
+      properties:
+        GroupName: $(TeamIdentifierPrefix)studio.pulse.shared
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [pulse-admob]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: studio.pulse.mac
+      CODE_SIGN_ENTITLEMENTS: Group.entitlements
+    postBuildScripts:
+      - name: Embed reporting helper
+        script: |
+          set -e
+          target="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers"
+          mkdir -p "$target"
+          cp "$SRCROOT/../desktop/dist/pulse-report" "$target/"
+          codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$target/pulse-report"
+  PulseWidgets:
+    type: app-extension
+    platform: macOS
+    sources: [Widget.swift, Shared.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: studio.pulse.mac.widgets
+      CODE_SIGN_ENTITLEMENTS: Widget.entitlements
+      SKIP_INSTALL: YES
+    info:
+      path: Widget.plist
+      properties:
+        GroupName: $(TeamIdentifierPrefix)studio.pulse.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

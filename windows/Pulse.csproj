@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType>
+  <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+  <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <PlatformTarget>x64</PlatformTarget>
+  <UseWinUI>true</UseWinUI>
+  <UseWindowsForms>true</UseWindowsForms>
+  <WindowsPackageType>None</WindowsPackageType>
+  <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  <Nullable>enable</Nullable>
+ </PropertyGroup>
+ <ItemGroup>
+  <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002"/>
+  <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.3916"/>
+  <Content Include="../desktop/dist/pulse-report.exe" Link="pulse-report.exe" CopyToOutputDirectory="PreserveNewest"/>
+  <Content Include="../shared/assets/studio.json" Link="studio.json" CopyToOutputDirectory="PreserveNewest"/>
+ </ItemGroup>
+</Project>

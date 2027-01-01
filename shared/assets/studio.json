@@ -1,0 +1,219 @@
+{
+  "templates": {
+    "Overview": "Earnings,Growth,Chart,Top apps",
+    "Minimal": "Earnings",
+    "Glass": "Earnings,Growth,Chart",
+    "Top Apps": "Top apps",
+    "Analytics": "Earnings,Metrics",
+    "Goals": "Earnings,Goal",
+    "OLED": "Earnings,Growth,Chart",
+    "Custom": ""
+  },
+  "groups": {
+    "Content": {
+      "Account": [
+        "All"
+      ],
+      "App": [
+        "All"
+      ],
+      "Period": [
+        "Today",
+        "Yesterday",
+        "7 days",
+        "30 days",
+        "Month"
+      ],
+      "Comparison": [
+        "Previous",
+        "Absolute",
+        "Off"
+      ],
+      "Currency": [
+        "USD",
+        "EUR",
+        "GBP",
+        "JPY",
+        "CAD",
+        "INR"
+      ]
+    },
+    "Layout": {
+      "Alignment": [
+        "Start",
+        "Center",
+        "End"
+      ],
+      "Spacing": [
+        "4",
+        "8",
+        "12"
+      ],
+      "Density": [
+        "Regular",
+        "Compact"
+      ]
+    },
+    "Appearance": {
+      "Background": [
+        "System",
+        "Solid",
+        "Gradient",
+        "Glass",
+        "OLED"
+      ],
+      "Accent": [
+        "#16B891",
+        "#487CFF",
+        "#9963FF",
+        "#F08942",
+        "#DA4777"
+      ],
+      "Surface": [
+        "#152336",
+        "#204842",
+        "#34274A",
+        "#000000"
+      ],
+      "Text": [
+        "Auto",
+        "#FFFFFF",
+        "#D6EFFB",
+        "#FFE7BD"
+      ],
+      "Font": [
+        "Default",
+        "Serif",
+        "Mono"
+      ],
+      "Weight": [
+        "Bold",
+        "Regular"
+      ],
+      "Size": [
+        "32",
+        "24",
+        "40",
+        "48"
+      ],
+      "Decimals": [
+        "2",
+        "0",
+        "1",
+        "3"
+      ],
+      "Compact": [
+        "Off",
+        "On"
+      ]
+    },
+    "Chart": {
+      "Type": [
+        "Line",
+        "Bars"
+      ],
+      "Thickness": [
+        "3",
+        "1",
+        "5"
+      ],
+      "Labels": [
+        "Off",
+        "On"
+      ],
+      "Fill": [
+        "On",
+        "Off"
+      ],
+      "Trend window": [
+        "Period",
+        "7 days",
+        "30 days"
+      ],
+      "Chart color": [
+        "Accent",
+        "#16B891",
+        "#487CFF",
+        "#9963FF",
+        "#F08942",
+        "#DA4777"
+      ]
+    },
+    "Top apps": {
+      "Count": [
+        "3",
+        "1",
+        "2",
+        "4",
+        "5"
+      ],
+      "Rank by": [
+        "Earnings",
+        "Clicks",
+        "Impressions"
+      ],
+      "Names": [
+        "On",
+        "Off"
+      ]
+    },
+    "Goal": {
+      "Target": [
+        "500",
+        "100",
+        "1000",
+        "5000",
+        "10000"
+      ],
+      "Cycle": [
+        "Daily",
+        "Monthly"
+      ],
+      "Goal color": [
+        "Accent",
+        "#16B891",
+        "#487CFF",
+        "#9963FF",
+        "#F08942",
+        "#DA4777"
+      ]
+    },
+    "Behavior": {
+      "Destination": [
+        "Overview",
+        "Apps",
+        "Reports",
+        "Widgets",
+        "Settings"
+      ],
+      "Privacy": [
+        "Off",
+        "On"
+      ],
+      "Refresh": [
+        "30",
+        "60",
+        "180"
+      ]
+    },
+    "Growth": {
+      "Gain": [
+        "Accent",
+        "#16B891",
+        "#487CFF",
+        "#9963FF",
+        "#F08942",
+        "#DA4777"
+      ],
+      "Loss": [
+        "#E75965",
+        "Accent",
+        "#16B891",
+        "#487CFF",
+        "#9963FF",
+        "#F08942",
+        "#DA4777"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+google-auth-oauthlib>=1.2,<2
+keyring>=25,<26
+tzdata
+pyinstaller>=6,<7

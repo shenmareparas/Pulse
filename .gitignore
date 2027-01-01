@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
+client.json
+*.sqlite*
+*.env
+__pycache__/
+dist/
+.venv/
+*.spec
+bin/
+obj/
+*.xcodeproj/
+.DS_Store
