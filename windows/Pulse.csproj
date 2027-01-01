@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup>
+  <ApplicationIcon>Assets/Pulse.ico</ApplicationIcon>
   <OutputType>WinExe</OutputType>
   <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
   <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
@@ -14,6 +15,7 @@
  <ItemGroup>
   <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002"/>
   <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.3916"/>
+  <Content Include="Assets/Pulse.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
   <Content Include="../desktop/dist/pulse-report.exe" Link="pulse-report.exe" CopyToOutputDirectory="PreserveNewest"/>
   <Content Include="../shared/assets/studio.json" Link="studio.json" CopyToOutputDirectory="PreserveNewest"/>
  </ItemGroup>

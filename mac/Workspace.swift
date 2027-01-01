@@ -19,6 +19,26 @@ extension View {
     }
 }
 
+private struct FilterStyle: ButtonStyle {
+    let active: Bool
+    @Environment(\.isFocused) private var focused
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 14)
+            .frame(height: 36)
+            .background {
+                Capsule().fill(active ? Color.teal.opacity(0.16) : Color.clear)
+                Capsule().fill(.primary.opacity(configuration.isPressed ? 0.14 : hovered ? 0.08 : 0))
+            }
+            .overlay { Capsule().strokeBorder(Color.accentColor.opacity(focused ? 0.7 : 0), lineWidth: 2) }
+            .contentShape(Rectangle())
+            .onHover { hovered = $0 }
+            .animation(.easeOut(duration:0.12), value:hovered)
+    }
+}
+
 struct RevenueChart: View {
     let points: [Double]
     let reportDay: String?
@@ -81,8 +101,8 @@ extension Dashboard {
     var sidebar: some View {
         List(selection:Binding<String?>(get:{m.page},set:{ if let page = $0 { m.page = page } })){
             HStack(spacing:10){
-                Image(systemName:"waveform.path.ecg").font(.title2.bold()).foregroundStyle(.white)
-                    .frame(width:36,height:36).background(.teal.gradient,in:RoundedRectangle(cornerRadius:11))
+                Image(nsImage:NSApplication.shared.applicationIconImage)
+                    .resizable().scaledToFit().frame(width:46,height:46).accessibilityHidden(true)
                 Text("Pulse").font(.system(size:22,weight:.bold,design:.rounded))
             }.padding(.vertical,14).selectionDisabled()
             Section("Dashboard"){
@@ -120,8 +140,10 @@ extension Dashboard {
             guard let email = m.report.publisherLabels?[id] else { return fallback }
             return entries.filter { m.report.publisherLabels?[$0]==email }.count>1 ? email+" · "+String(id.suffix(4)) : email
         }
+        let current = value == "All" ? title : label(value)
         return Menu {
             Picker(key,selection:Binding(get:{value},set:{ selection in
+                guard selection != value else { return }
                 m.config[key]=selection
                 if key=="Account" {m.config["App"]="All"}
             })){
@@ -129,21 +151,40 @@ extension Dashboard {
                 ForEach(entries,id:\.self){id in Text(label(id)).tag(id)}
             }.pickerStyle(.inline)
         } label: {
-            HStack(spacing:8) {
-                Image(systemName:icon).foregroundStyle(value=="All" ? Color.secondary : Color.accentColor)
-                Text(value=="All" ? title : label(value)).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
-                Image(systemName:"chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
-            }.padding(.horizontal,13).frame(minHeight:36).contentShape(Capsule())
-        }.menuStyle(.borderlessButton).menuIndicator(.hidden)
-            .fixedSize(horizontal:value=="All",vertical:true)
-            .controlGlass().help(value=="All" ? title : label(value))
+            HStack(spacing:9) {
+                Image(systemName:icon)
+                    .font(.system(size:14, weight:.medium))
+                    .symbolRenderingMode(.monochrome).foregroundStyle(value=="All" ? Color(nsColor:.secondaryLabelColor) : Color.teal)
+                    .frame(width:18)
+                Text(current).foregroundStyle(Color(nsColor:.labelColor)).font(.system(size:13,weight:.medium))
+                    .lineLimit(1).truncationMode(.middle)
+                Image(systemName:"chevron.down").font(.system(size:10,weight:.semibold))
+                    .foregroundStyle(Color(nsColor:.secondaryLabelColor))
+            }
+        }
+        .menuStyle(.button).menuIndicator(.hidden)
+        .buttonStyle(FilterStyle(active:value != "All"))
+        .focusEffectDisabled()
+        .accessibilityLabel(key=="Account" ? "Publisher" : "App")
+        .accessibilityValue(current)
+        .help(current)
     }
     var filters: some View {
-        HStack(spacing:10){
-            filterMenu("Account",m.report.publishers,"All publishers","person.2")
-            filterMenu("App",m.report.apps.keys.sorted(),"All apps","square.grid.2x2")
+        HStack(spacing:12) {
+            HStack(spacing:2) {
+                filterMenu("Account",m.report.publishers,"All publishers","person.2")
+                Divider().frame(height:18)
+                filterMenu("App",m.report.apps.keys.sorted(),"All apps","square.grid.2x2")
+            }
+            .padding(4).controlGlass()
             if m.config["App"] != "All" || m.config["Account"] != "All" {
-                Button("Reset"){m.config["App"]="All";m.config["Account"]="All"}.buttonStyle(.link).fixedSize()
+                Button {
+                    m.config["App"]="All"
+                    m.config["Account"]="All"
+                } label: {
+                    Label("Clear filters",systemImage:"xmark.circle.fill")
+                        .font(.callout).foregroundStyle(.secondary)
+                }.buttonStyle(.plain).fixedSize().help("Show all publishers and apps")
             }
             Spacer(minLength:0)
         }

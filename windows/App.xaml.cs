@@ -27,6 +27,7 @@ public partial class App:Application {
     readonly string[] parts=["Earnings","Growth","Chart","Top apps","Metrics","Goal"];
     readonly Dictionary<int,Window> windows=new();
     readonly DispatcherTimer timer=new();
+    static readonly string IconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Pulse.ico");
     Forms.NotifyIcon tray=new();
     List<Config> saved=new();
     Config config=new();
@@ -57,8 +58,9 @@ public partial class App:Application {
         for(int i=0;i<pages.Length;i++)nav.MenuItems.Add(new NavigationViewItem{Content=pages[i],Icon=new SymbolIcon(symbols[i])});
         nav.SelectionChanged+=(_,e)=>{editing=false;page=(string)((NavigationViewItem)e.SelectedItem).Content;Refresh("sync");};
         nav.SelectedItem=nav.MenuItems[0];
+        main.AppWindow.SetIcon(IconPath);
         main.Activate();
-        tray.Icon=System.Drawing.SystemIcons.Application;
+        tray.Icon=new System.Drawing.Icon(IconPath,Forms.SystemInformation.SmallIconSize);
         tray.Text="Pulse";
         tray.Visible=true;
         tray.DoubleClick+=(_,_)=>main.DispatcherQueue.TryEnqueue(()=>{main.AppWindow.Show();main.Activate();});
@@ -155,6 +157,7 @@ public partial class App:Application {
             windows[index]=w=new Window();
             w.Closed+=(_,_)=>windows.Remove(index);
             if(w.AppWindow.Presenter is OverlappedPresenter presenter)presenter.IsAlwaysOnTop=true;
+            w.AppWindow.SetIcon(IconPath);
             w.Activate();
         }
         w.Title=c["Name"];

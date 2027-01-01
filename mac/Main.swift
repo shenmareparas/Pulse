@@ -8,6 +8,7 @@ struct Spec: Decodable {
     func make(_ name:String) -> Config {
         var c = ["Name":name,"Template":name,"Parts":templates[name] ?? "","Family":"Medium"]
         for group in groups.values { for (k,v) in group { c[k] = v.first } }
+        if ["Overview","Analytics"].contains(name) { c["Family"]="Large" }
         if ["OLED","Glass"].contains(name) { c["Background"] = name }
         return c
     }
@@ -114,14 +115,14 @@ func request(_ c:Config, _ op:String, _ kind:String="network", _ dim:String="", 
                        serial == version, !cached.trend.isEmpty { dashboard = cached }
                 }
                 var result = try await request(requestConfig,op,source,breakdown,id,settings:includeEmails)
-                if op=="read" && serial==version && result.status=="No cached report" && !editing {
+                if op=="read" && serial==version && result.status=="No cached report" {
                     result = try await request(requestConfig,"sync",source,breakdown,settings:includeEmails)
                 }
                 if serial == version {
                     dashboard = result
                     if op != "read" && customReport && !editing { loadBreakdown(force:true) }
                 }
-                if op != "read" && version==serial {
+                if op != "read" && version==serial && !editing {
                     for i in widgets.indices {
                         guard serial==version, widgets.indices.contains(i) else { break }
                         let c = widgets[i].config
@@ -159,7 +160,10 @@ func request(_ c:Config, _ op:String, _ kind:String="network", _ dim:String="", 
     }
     func finish(_ save:Bool){
         if save {
-            let item = Saved(config:config,report:Report())
+            var snapshot = dashboard
+            snapshot.emails = nil
+            snapshot.publisherLabels = nil
+            let item = Saved(config:config,report:snapshot)
             if let i = index { widgets[i] = item } else { widgets.append(item) }
             persist()
         }
@@ -214,103 +218,62 @@ struct Dashboard: View {
     func binding(_ k:String) -> Binding<String> {
         Binding(get:{m.config[k] ?? ""},set:{m.config[k]=$0})
     }
-    func componentRow(_ name: String) -> some View {
-        HStack(spacing: 12) {
-            Toggle(name, isOn: Binding(
-                get: { m.components.isEnabled(name) },
-                set: { on in m.updateComponents { $0.setEnabled(name, on) } }
-            )).toggleStyle(.switch)
-            ForEach([-1, 1], id: \.self) { step in
-                let direction = step < 0 ? "up" : "down"
-                Button {
-                    m.updateComponents { $0.move(name, by: step) }
-                } label: {
-                    Image(systemName: "arrow." + direction)
-                        .frame(width: 24, height: 24).contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Move " + name + " " + direction)
-                .help("Move " + name + " " + direction)
-                .disabled(m.components.neighbor(of: name, by: step) == nil)
-            }
-        }
-    }
     func field(_ k:String,_ values:[String]) -> some View {
         let items = k=="Account" ? ["All"]+m.report.publishers : k=="App" ? ["All"]+m.report.apps.keys.sorted() : values
         return Picker(k,selection:binding(k)){
             ForEach(items,id:\.self){ v in Text(m.report.publisherLabels?[v] ?? m.report.apps[v] ?? v).tag(v) }
         }
     }
-    var editor: some View {
-        VStack {
-            HStack {
-                Button("Cancel"){ m.finish(false) }
-                Spacer()
-                Text("Edit Widget").font(.headline)
-                Spacer()
-                Button("Done"){ m.finish(true) }.glassAction().keyboardShortcut(.defaultAction)
-            }
-            Divider()
-            HStack(spacing:0){
-                VStack(spacing:24){
-                    Text("Live preview").font(.headline).foregroundStyle(.secondary)
-                    ScrollView {
-                        Tile(item:Saved(config:m.config,report:m.report))
-                            .frame(maxWidth:m.config["Family"]=="Small" ? 170 : 340)
-                    }.frame(maxHeight:340)
-                    Picker("Size",selection:binding("Family")){
-                        ForEach(["Small","Medium","Large"],id:\.self){ Text($0) }
-                    }.pickerStyle(.segmented).labelsHidden().padding(6).controlGlass()
-                }.padding(16).frame(maxWidth:380)
-                Divider()
-            Form {
-                TextField("Name",text:binding("Name"))
-                Section("Components") {
-                    ForEach(m.components.rows, id: \.self) { name in componentRow(name) }
-                }
-                ForEach(spec.groups.keys.sorted(),id:\.self){ g in
-                    Section(g){
-                        ForEach(spec.groups[g]!.keys.sorted(),id:\.self){ k in field(k,spec.groups[g]![k]!) }
-                    }
-                }
-                Button("Reset"){ m.loadDraft(spec.make(m.config["Template"] ?? "Overview")) }
-            }.formStyle(.grouped)
-            }
-        }.padding().navigationTitle("Widgets")
-    }
     var gallery: some View {
-        VStack(alignment:.leading,spacing:16){
-            ForEach(m.widgets.indices,id:\.self){ i in
-                let item = m.widgets[i]
-                HStack {
-                    Text(item.config["Name"] ?? "Widget").font(.headline)
-                    Spacer()
-                    Button("Edit"){m.edit(item.config,i)}
-                    Button("Duplicate"){m.edit(item.config)}
-                    Button("Export"){
-                        let panel = NSSavePanel()
-                        panel.nameFieldStringValue = "Pulse.json"
-                        if panel.runModal() == .OK, let url = panel.url {
-                            try? JSONEncoder().encode(item.config).write(to:url)
+        let columns = [GridItem(.adaptive(minimum:265),spacing:16)]
+        return VStack(alignment:.leading,spacing:16) {
+            if !m.widgets.isEmpty {
+                Text("Saved widgets").font(.title2.bold())
+                LazyVGrid(columns:columns,spacing:16) {
+                    ForEach(m.widgets.indices,id:\.self){ i in
+                        let item=m.widgets[i]
+                        VStack(spacing:12) {
+                            Button { m.edit(item.config,i) } label: {
+                                WidgetThumbnail(item:item)
+                            }.buttonStyle(.plain).help("Edit widget")
+                            HStack {
+                                Text(item.config["Name"] ?? "Widget").lineLimit(1).font(.headline)
+                                Spacer()
+                                Button("Edit"){m.edit(item.config,i)}
+                                Menu {
+                                    Button("Open dashboard"){m.open(i)}
+                                    Button("Duplicate"){
+                                        var copy = item.config
+                                        copy["Name"] = (copy["Name"] ?? "Widget")+" copy"
+                                        m.edit(copy)
+                                    }
+                                    Button("Export…"){
+                                        let panel = NSSavePanel()
+                                        panel.nameFieldStringValue = "Pulse.json"
+                                        if panel.runModal() == .OK, let url = panel.url {
+                                            try? JSONEncoder().encode(item.config).write(to:url)
+                                        }
+                                    }
+                                } label:{ Label("Actions",systemImage:"ellipsis.circle") }
+                                    .labelStyle(.iconOnly).menuStyle(.borderlessButton).fixedSize()
+                            }.padding(.horizontal,6)
                         }
                     }
-                }
-                Tile(item:item).onTapGesture {m.open(i)}
+                }.padding(.bottom,10)
             }
             Text("Templates").font(.title2.bold())
-            LazyVGrid(columns:[GridItem(.adaptive(minimum:275),spacing:16)]){
-                ForEach(spec.templates.keys.sorted(),id:\.self){ name in
+            LazyVGrid(columns:columns,spacing:20){
+                ForEach(["Overview","Minimal","Glass","Top Apps","Analytics","Goals","OLED","Custom"],id:\.self){ name in
                     Button { m.edit(spec.make(name)) } label: {
-                        VStack(alignment:.leading,spacing:10){
-                            HStack {Text(name).font(.headline);Spacer();Image(systemName:"plus.circle").foregroundStyle(.teal)}
-                            if name=="Custom" {
-                                Label("Start with an empty widget",systemImage:"slider.horizontal.3").foregroundStyle(.secondary).frame(maxWidth:.infinity,minHeight:206)
-                            } else {
-                                Tile(item:Saved(config:spec.make(name),report:m.report))
-                                    .frame(width:320,height:285).scaleEffect(0.72).frame(width:232,height:206).frame(maxWidth:.infinity)
-                            }
-                        }.panel()
-                    }.buttonStyle(.plain).padding(.bottom,8)
+                        VStack(spacing:10) {
+                            WidgetThumbnail(item:Saved(config:spec.make(name),report:m.dashboard))
+                            HStack {
+                                Text(name).font(.headline)
+                                Spacer()
+                                Image(systemName:"plus.circle").foregroundStyle(.secondary)
+                            }.padding(.horizontal,6)
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityLabel("Create "+name+" widget")
                 }
             }
         }
@@ -337,10 +300,12 @@ struct Dashboard: View {
         }
     }
     var body: some View {
-        NavigationSplitView {
-            sidebar
-        } detail: {
-            if m.editing { editor } else { content }
+        Group {
+            if m.editing {
+                WidgetEditor(m:m)
+            } else {
+                NavigationSplitView { sidebar } detail: { content }
+            }
         }
         .frame(minWidth:880,minHeight:640)
         .alert("Remove this Google account?",isPresented:Binding(get:{removeKey != nil},set:{if !$0 {removeKey=nil}}),presenting:removeKey){ key in
@@ -356,7 +321,7 @@ struct Dashboard: View {
         .onChange(of:m.config){old,new in
             if !m.editing { UserDefaults.standard.set(new,forKey:"dashboard") }
             let changed = ["Currency","App","Account","Period","Target","Cycle","Privacy","Compact","Decimals","Comparison","Rank by","Trend window"].contains { old[$0] != new[$0] }
-            if changed { m.refresh(old["Currency"] != new["Currency"] ? "sync" : "read") }
+            if changed { m.refresh(!m.editing && old["Currency"] != new["Currency"] ? "sync" : "read") }
         }
         .onChange(of:[m.kind,m.dim]) { _,_ in m.loadBreakdown() }
         .onOpenURL { url in if let i = Int(url.lastPathComponent){ m.open(i) } }

@@ -14,8 +14,10 @@ targets:
     platform: macOS
     sources:
       - Main.swift
+      - Pulse.icon
       - Workspace.swift
       - WidgetComponents.swift
+      - WidgetEditor.swift
       - Shared.swift
       - ../shared/assets/studio.json
     dependencies:
@@ -28,6 +30,7 @@ targets:
           - CFBundleURLSchemes: [pulse-admob]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: studio.pulse.mac
+      ASSETCATALOG_COMPILER_APPICON_NAME: Pulse
       CODE_SIGN_ENTITLEMENTS: Group.entitlements
     postBuildScripts:
       - name: Embed reporting helper
