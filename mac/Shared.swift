@@ -6,6 +6,14 @@ typealias Config = [String:String]
 struct Report: Codable {
     var earnings = "—", growth = "", status = ""
     var accounts: [String] = [], publishers: [String] = []
+    var publisherLabels: Config?
+    var reportZone: String?
+    var reportDay: String?
+    var summary: [String]?
+    var weekly: [[Double?]]?
+    var series: [[Double?]]?
+    var unitRows: [[String]]?
+    var emails: [String:String]?
     var apps: [String:String] = [:]
     var ranking: [[String]] = []
     var metrics: [String:String] = [:], detail: [String:String] = [:]
@@ -69,10 +77,13 @@ struct Tile: View {
     let item: Saved
     var body: some View {
         Card(c:item.config,r:item.report,small:item.config["Family"]=="Small").padding(20)
-            .foregroundStyle(item.config["Background"]=="System" ? Color.primary : Color.white)
+            .foregroundStyle(["System","Glass"].contains(item.config["Background"] ?? "System") ? Color.primary : Color.white)
             .background {
                 switch item.config["Background"] {
-                case "Glass": Rectangle().fill(.ultraThinMaterial)
+                case "Glass":
+                    if #available(macOS 26, *) {
+                        Color.clear.glassEffect(.regular,in:RoundedRectangle(cornerRadius:22))
+                    } else { Rectangle().fill(.ultraThinMaterial) }
                 case "OLED": Color.black
                 case "Gradient": LinearGradient(colors:[Color(hex:item.config["Surface"]!),Color(hex:item.config["Accent"]!)],startPoint:.topLeading,endPoint:.bottomTrailing)
                 case "Solid": Color(hex:item.config["Surface"]!)

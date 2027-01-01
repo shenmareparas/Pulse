@@ -5,7 +5,8 @@ Pulse is a personal AdMob dashboard and widget studio. Each device connects Goog
 ## Code map
 
 - `android/src/main/java/studio/pulse/` contains the Compose dashboard in Main.kt, editor and previews in Editor.kt and Cards.kt, Google setup in Authorization.kt, reporting and SQLite in Data.kt, aggregation in Model.kt, and Glance widgets and WorkManager in Home.kt.
-- `mac/` contains the XcodeGen configuration, SwiftUI application, Swift Charts views, menu bar and WidgetKit extension.
+- `mac/` contains the XcodeGen configuration, SwiftUI application, Workspace.swift dashboard and Swift Charts views, menu bar and WidgetKit extension.
+- `mac/WidgetComponents.swift` keeps a draft row order and a separate set of enabled components. Main.swift loads the draft on edit or reset and serializes visible rows to Parts. The sidebar uses the in-memory dashboard while custom Reports queries have separate state. UserDefaults.standard stores dashboard preferences. The shared suite holds WidgetKit snapshots.
 - `windows/` contains the WinUI 3 dashboard, tray integration and floating widgets.
 - `desktop/pulse.py` is a local JSON subprocess packaged with PyInstaller. It uses SQLite and the platform credential vault. The desktop apps must remain open to fetch updates.
 - `shared/assets/` defines eight templates, configuration choices and sample apps. Expected combined sample earnings today are USD 248.63.
@@ -14,6 +15,10 @@ Pulse is a personal AdMob dashboard and widget studio. Each device connects Goog
 
 Android 1.1 uses package studio.pulse and version code 2. It requests admob.readonly. Settings includes Google Cloud setup and displays the installed certificate fingerprint. A different signing key requires its own Android OAuth client registration. Consult README.md for setup and build instructions.
 
-Reports use America/Los_Angeles, a rolling 60-day request window and USD by default. Refresh targets 30 minutes subject to operating system limits.
+Desktop reports use each AdMob publisher’s calendar and fetch 62 days for complete calendar comparisons. Android retains the 60-day Los Angeles window. macOS Today refresh defaults to five minutes. Desktop weekly comparisons end yesterday.
 
-Six Android unit tests and five desktop helper tests have passed. The Android debug APK has been built. Live Google consent, AdMob reconciliation, device accessibility and desktop compilation remain unverified. The earlier generic consent error obscured the underlying Google status. Confirm client registration and test-user access before diagnosing a new sign-in failure.
+Six Android unit tests and eight desktop helper tests have passed. The Android debug APK has been built. The ad hoc macOS Release build launched on Apple silicon with Xcode 27.3. Overview and Settings were checked on macOS 27.3.1. The bundled helper returned USD 248.63 in sample mode. Two connected accounts were observed. A single app’s previous day and completed seven-day figures were compared with AdMob. Full reconciliation, accessibility, WidgetKit sharing and Windows compilation remain unverified.
+
+The standalone Swift checks cover 384 component cases plus hidden rows, duplicates and JSON round trips. An isolated model and layout check exercised two saved designs, Cancel, Done, Reset and duplication with persistence and networking stubbed. Live widget editor pointer interaction remains unverified.
+
+The earlier generic consent error obscured the underlying Google status. Confirm client registration and test-user access before diagnosing a new sign-in failure.

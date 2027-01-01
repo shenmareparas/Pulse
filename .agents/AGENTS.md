@@ -6,6 +6,7 @@ Read [the project context](PROJECTCONTEXT.md) and the root README before editing
 
 - Keep the three user interfaces native. Put shared widget choices and template defaults in `shared/assets/studio.json`. Keep imported configurations backward compatible and test each renderer when adding fields.
 - Keep editor changes in a draft until Done. Test Cancel, duplicate, reset, export and reimport with two independently configured widgets.
+- In the macOS editor, keep component row identity and position stable when toggling visibility. Use explicit reorder actions for moves. Save only enabled names in the existing Parts format. Keep saved widget data and dashboard preferences separate.
 - Deduplicate publisher resources before requesting reports. Keep network and mediation data separate. Sum integer micros before display and derive rates from combined counts.
 - Keep client files, signing keys, access tokens and real reports out of Git, logs, exported templates and test fixtures. Use synthetic data or mocked responses.
 - Preserve cached data on a failed refresh. Distinguish missing reports from zero earnings and label sample data clearly.
@@ -13,6 +14,8 @@ Read [the project context](PROJECTCONTEXT.md) and the root README before editing
 ## Verification
 
 Run `python3 -m unittest discover -s desktop` from the repository root. For Android, run `./gradlew testDebugUnitTest assembleDebug` from android with JDK 17 and Android SDK 35.
+
+Run the Swift component checks documented in README.md after macOS editor changes. Check that hiding a middle row and moving its visible neighbors leaves that hidden row in place.
 
 Use mac/build.sh on macOS and windows/build.ps1 on Windows. Record which builds and device checks actually ran. For Android updates, compare the package, version code and signing certificate with the installed build before recommending an in-place update.
 
