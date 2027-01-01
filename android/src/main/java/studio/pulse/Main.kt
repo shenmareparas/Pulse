@@ -1,7 +1,7 @@
 package studio.pulse
 
 import android.accounts.AccountManager
-import android.content.Intent
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.*
@@ -32,21 +32,42 @@ class Main:ComponentActivity(){
         message=""
         revision++
     }
-    val consent=registerForActivityResult(StartIntentSenderForResult()){ result->
-        runCatching {
-            check(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken!=null)
-            if(pending.isNotEmpty())connect(pending)
-        }.onFailure { message="Authorization cancelled or expired" }
+    private fun finishConsent(token:String?){
+        when {
+            pending.isBlank() -> message="Account selection was lost. Choose your account again."
+            token.isNullOrBlank() -> message="No access token returned. Check AdMob read access and retry."
+            else -> connect(pending)
+        }
+        pending=""
     }
-    val picker=registerForActivityResult(StartActivityForResult()){ result->
+    private val consent=registerForActivityResult(StartIntentSenderForResult()){ result->
+        val data=result.data
+        if(data==null){
+            message=if(result.resultCode==RESULT_CANCELED)googleFailure(16)
+                else "Google returned an empty result. Check Google Play services and retry."
+            pending=""
+        } else try {
+            // Google can include a specific API status even on a cancelled activity.
+            val auth=Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)
+            finishConsent(auth.accessToken)
+        } catch(e:Exception){
+            pending=""
+            message=authFailure(e)
+        }
+    }
+    private val picker=registerForActivityResult(StartActivityForResult()){ result->
         val email=result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)?:return@registerForActivityResult
         pending=email
         lifecycleScope.launch {
-            runCatching {
+            try {
                 val auth=authorize(email)
-                if(auth.hasResolution())consent.launch(IntentSenderRequest.Builder(auth.pendingIntent!!).build())
-                else if(auth.accessToken!=null)connect(email)
-            }.onFailure { message="Google authorization failed. Check OAuth client and signing SHA-1." }
+                if(auth.hasResolution())consent.launch(IntentSenderRequest.Builder(requireNotNull(auth.pendingIntent)).build())
+                else finishConsent(auth.accessToken)
+            } catch(e:CancellationException){ throw e }
+            catch(e:Exception){
+                pending=""
+                message=authFailure(e)
+            }
         }
     }
     override fun onCreate(savedInstanceState:Bundle?){
@@ -68,7 +89,7 @@ class Main:ComponentActivity(){
         var saved by remember { mutableStateOf(saved()) }
         val clicked=remember { saved.getOrNull(intent.getIntExtra("slot",-1)) }
         var config by remember { mutableStateOf((if(clicked!=null)config()-"Members" else config())+clicked.orEmpty().filterKeys { it in listOf("Account","App","Period","Currency","Privacy") }) }
-        var page by remember { mutableStateOf(clicked?.get("Destination")?:"Overview") }
+        var page by rememberSaveable { mutableStateOf(clicked?.get("Destination")?:"Overview") }
         var kind by remember { mutableStateOf("network") }
         var dim by remember { mutableStateOf("None") }
         var draft by remember { mutableStateOf<Config?>(null) }
@@ -235,8 +256,9 @@ class Main:ComponentActivity(){
                                         Cache(this@Main).use { it.writableDatabase.delete("cache",null,null) }
                                         revision++
                                     }) }
-                                    Button({picker.launch(AccountManager.newChooseAccountIntent(null,null,arrayOf("com.google"),null,null,null,null))}){Text("Connect Google account")}
+                                    Button({message="";picker.launch(AccountManager.newChooseAccountIntent(null,null,arrayOf("com.google"),null,null,null,null))}){Text("Connect Google account")}
                                 }
+                                GoogleSetup(message.isNotBlank())
                                 Panel {
                                     Choice("Appearance",theme,listOf("System","Light","Dark"),change=setTheme)
                                     listOf("Currency","Privacy","Target","Cycle","Refresh").forEach { k->

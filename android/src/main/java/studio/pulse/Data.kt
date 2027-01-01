@@ -54,7 +54,7 @@ class Cache(ctx:Context):SQLiteOpenHelper(ctx,"reports.db",null,2) {
 data class Snapshot(val rows:List<Row>,val time:Long,val error:String="")
 suspend fun Context.authorize(email:String):AuthorizationResult {
     val req=AuthorizationRequest.builder().setAccount(Account(email,"com.google"))
-        .setRequestedScopes(listOf("admob.readonly","admob.report").map { Scope("https://www.googleapis.com/auth/$it") }).build()
+        .setRequestedScopes(listOf(Scope(READ_ADMOB))).build()
     return Identity.getAuthorizationClient(this).authorize(req).await()
 }
 class Api(private val token:String) {
@@ -70,7 +70,12 @@ class Api(private val token:String) {
                 h.setRequestProperty("Content-Type","application/json")
                 h.outputStream.use { it.write(body.toString().toByteArray()) }
             }
-            check(h.responseCode==200) { "AdMob HTTP ${h.responseCode}" }
+            when(val code=h.responseCode){
+                200 -> Unit
+                401 -> error("AdMob rejected this session. Reconnect in Settings.")
+                403 -> error("AdMob access denied. Check that the API is enabled and this account has publisher access.")
+                else -> error("AdMob HTTP $code")
+            }
             return h.inputStream.bufferedReader().use { it.readText() }
         } finally { h.disconnect() }
     }
@@ -127,6 +132,7 @@ suspend fun Context.load(c:Config,kind:String="network",dim:String="None",sync:B
             db.read(key)
         } catch(e:Exception) {
             db.read(key).copy(error="$who · "+when(e){
+                is com.google.android.gms.common.api.ApiException->authFailure(e)
                 is java.io.IOException->"Offline"
                 is IllegalStateException->e.message
                 else->"Sync failed. Reconnect in Settings."
