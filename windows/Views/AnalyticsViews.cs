@@ -28,7 +28,6 @@ public static class AnalyticsViews
         {
             Spacing = 16,
             Margin = new Thickness(28, 6, 28, 32),
-            MaxWidth = 1180,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
 

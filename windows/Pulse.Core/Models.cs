@@ -33,10 +33,31 @@ public sealed record SavedWidget(
     [property: JsonPropertyName("config")] Dictionary<string, string> Config,
     [property: JsonPropertyName("report")] Report Report);
 
+public sealed class PinnedDesktopWidget
+{
+    [JsonPropertyName("index")]
+    public int Index { get; set; }
+
+    [JsonPropertyName("x")]
+    public int? X { get; set; }
+
+    [JsonPropertyName("y")]
+    public int? Y { get; set; }
+
+    [JsonPropertyName("alwaysOnTop")]
+    public bool AlwaysOnTop { get; set; }
+
+    [JsonPropertyName("locked")]
+    public bool Locked { get; set; }
+}
+
 public sealed class DashboardPreferences
 {
     [JsonPropertyName("todayRefreshMinutes")]
     public int TodayRefreshMinutes { get; set; } = 5;
+
+    [JsonPropertyName("pinnedWidgets")]
+    public List<PinnedDesktopWidget> PinnedWidgets { get; set; } = [];
 }
 
 public sealed record ReportRequest(

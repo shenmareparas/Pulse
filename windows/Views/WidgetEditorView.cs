@@ -563,7 +563,20 @@ public sealed class WidgetEditorView : UserControl
         repPanel.Children.Add(DropdownRow("Account", "Publisher"));
         repPanel.Children.Add(DropdownRow("App", "App"));
         repPanel.Children.Add(DropdownRow("Period", "Period"));
-        repPanel.Children.Add(DropdownRow("Currency", "Currency"));
+        repPanel.Children.Add(new StackPanel
+        {
+            Spacing = 2,
+            Children =
+            {
+                UiHelpers.SecondaryText("Currency", 12),
+                new TextBlock
+                {
+                    Text = $"{_vm.SettingsCurrency} (from Settings)",
+                    FontSize = 14,
+                    Foreground = UiHelpers.ThemeBrush("TextFillColorSecondaryBrush", Colors.Gray)
+                }
+            }
+        });
         if (_vm.DraftComponents.IsEnabled("Growth")) repPanel.Children.Add(DropdownRow("Comparison", "Comparison"));
         if (_vm.DraftComponents.IsEnabled("Chart")) repPanel.Children.Add(DropdownRow("Trend window", "Trend window"));
         _inspectorBody.Children.Add(UiHelpers.CreatePanel(repPanel, padding: 14, radius: 14));
@@ -745,7 +758,7 @@ public sealed class WidgetEditorView : UserControl
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)
         {
-            _vm.LoadDraft(WidgetConfigHelper.CreateTemplate(_vm.Spec, template));
+            _vm.LoadDraft(WidgetConfigHelper.CreateTemplate(_vm.Spec, template, _vm.Config));
         }
     }
 }

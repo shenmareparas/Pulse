@@ -8,7 +8,7 @@ Read [the project context](PROJECTCONTEXT.md) and the root README before editing
 - Keep editor changes in a draft until Done. Test Cancel, duplicate, reset, export and reimport with two independently configured widgets.
 - In the macOS and Windows editors, keep component row identity and position stable when toggling visibility. Use explicit reorder actions for moves. Save only enabled names in the existing Parts format. Keep saved widget data and dashboard preferences separate.
 - Keep sidebar navigation independent of report fetching. Check publisher changes, app selection and Clear filters on Overview, Apps and Reports. Use long synthetic labels to check truncation and keyboard focus.
-- Keep account emails and publisher labels out of widget snapshots. Share the card renderer between the macOS editor and WidgetKit, and between the Windows editor, gallery thumbnails, and floating windows (`WidgetCardControl`). Check all three sizes, light and dark appearances, and the clipping warning.
+- Keep account emails and publisher labels out of widget snapshots. Share the card renderer between the macOS editor and WidgetKit, and between the Windows editor, gallery thumbnails, and pinned desktop widgets (`WidgetCardControl`). On Windows, widgets inherit `Currency` from Settings (`SettingsCurrency` / `WithSettingsCurrency`). Check all three sizes, light and dark appearances, and the clipping warning.
 - Deduplicate publisher resources before requesting reports. Keep network and mediation data separate. Sum integer micros before display and derive rates from combined counts.
 - Keep client files, signing keys, access tokens and real reports out of Git, logs, exported templates and test fixtures. Use synthetic data or mocked responses.
 - Preserve cached data on a failed refresh. Distinguish missing reports from zero earnings and label sample data clearly.
@@ -24,3 +24,8 @@ When changing icons, preview the light and dark Icon Composer variants, check th
 Use `mac/build.sh` on macOS and `windows/build.ps1` on Windows. For direct Windows WinUI 3 publishing, keep `UseWindowsForms=false` in `windows/Pulse.csproj`, publish self-contained with Visual Studio 18 `MSBuild.exe`, and copy `Pulse.pri` to `resources.pri` in the publish directory as documented in README.md. Record which builds and device checks actually ran. For Android updates, compare the package, version code and signing certificate with the installed build before recommending an in-place update.
 
 Update README.md for user-facing setup changes and PROJECTCONTEXT.md when architecture or verification status changes.
+
+## Git commits
+
+- Keep commit summaries (subject lines) concise and under 50 characters.
+- Include a clear description body explaining what changed and what verification ran. Wrap body lines cleanly (~72 characters).

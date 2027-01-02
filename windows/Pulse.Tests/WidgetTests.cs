@@ -72,6 +72,18 @@ public class WidgetTests
     }
 
     [Fact]
+    public void WidgetConfigHelper_CreateTemplate_InheritsValidCurrencyFromSettings()
+    {
+        var settings = new Dictionary<string, string> { ["Currency"] = "INR" };
+        var overview = WidgetConfigHelper.CreateTemplate(Spec, "Overview", settings);
+        Assert.Equal("INR", overview["Currency"]);
+
+        var invalid = new Dictionary<string, string> { ["Currency"] = "INVALID" };
+        var fallback = WidgetConfigHelper.CreateTemplate(Spec, "Overview", invalid);
+        Assert.Equal("USD", fallback["Currency"]);
+    }
+
+    [Fact]
     public void WidgetConfigHelper_ExportReimport_TwoIndependentWidgets()
     {
         var first = WidgetConfigHelper.CreateTemplate(Spec, "Overview");

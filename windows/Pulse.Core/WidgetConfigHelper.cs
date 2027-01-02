@@ -18,7 +18,10 @@ public static class WidgetConfigHelper
         "Privacy", "Compact", "Decimals", "Comparison", "Rank by", "Trend window"
     ];
 
-    public static Dictionary<string, string> CreateTemplate(StudioSpec spec, string name)
+    public static Dictionary<string, string> CreateTemplate(
+        StudioSpec spec,
+        string name,
+        IReadOnlyDictionary<string, string>? settings = null)
     {
         var config = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -39,6 +42,15 @@ public static class WidgetConfigHelper
         if (name is "OLED" or "Glass")
         {
             config["Background"] = name;
+        }
+
+        if (settings is not null &&
+            settings.TryGetValue("Currency", out var currency) &&
+            spec.Groups.TryGetValue("Content", out var content) &&
+            content.TryGetValue("Currency", out var allowed) &&
+            allowed.Contains(currency, StringComparer.Ordinal))
+        {
+            config["Currency"] = currency;
         }
 
         return config;

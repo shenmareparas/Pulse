@@ -36,7 +36,6 @@ public static class WidgetsView
         {
             Spacing = 18,
             Margin = new Thickness(28, 6, 28, 32),
-            MaxWidth = 1180,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
 
@@ -72,7 +71,7 @@ public static class WidgetsView
         foreach (var name in TemplateOrder)
         {
             if (!vm.Spec.Templates.ContainsKey(name)) continue;
-            var draft = WidgetConfigHelper.CreateTemplate(vm.Spec, name);
+            var draft = WidgetConfigHelper.CreateTemplate(vm.Spec, name, vm.Config);
             templateGrid.Children.Add(BuildTemplateCard(vm, draft, name));
         }
         root.Children.Add(templateGrid);
@@ -88,13 +87,17 @@ public static class WidgetsView
     {
         var container = new StackPanel { Spacing = 8, Margin = new Thickness(0, 0, 16, 16), Width = 280 };
 
+        var displayConfig = vm.WithSettingsCurrency(item.Config);
+        var hasMatchingSnapshot = item.Report.Trend.Length > 0 &&
+            (item.Report.Earnings == "••••" ||
+             item.Report.Earnings.StartsWith(vm.SettingsCurrency + " ", StringComparison.Ordinal));
         var thumbBtn = new Button
         {
             Padding = new Thickness(0),
             BorderThickness = new Thickness(0),
             Background = new SolidColorBrush(Colors.Transparent),
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            Content = BuildThumbnail(item.Config, item.Report.Trend.Length > 0 ? item.Report : vm.DashboardReport)
+            Content = BuildThumbnail(displayConfig, hasMatchingSnapshot ? item.Report : vm.DashboardReport)
         };
         thumbBtn.Click += (_, _) => vm.BeginEdit(WidgetConfigHelper.CloneConfig(item.Config), index);
         ToolTipService.SetToolTip(thumbBtn, "Edit widget");
@@ -120,7 +123,7 @@ public static class WidgetsView
         footer.Children.Add(editBtn);
 
         var menu = new MenuFlyout();
-        var openFloat = new MenuFlyoutItem { Text = "Open floating window", Icon = new FontIcon { Glyph = "\uE8A7" } };
+        var openFloat = new MenuFlyoutItem { Text = "Pin to desktop", Icon = new FontIcon { Glyph = "\uE718" } };
         openFloat.Click += (_, _) => host.OpenFloatingWidget(index);
         menu.Items.Add(openFloat);
 

@@ -20,6 +20,7 @@ public sealed class MainWindow : Window
 {
     private readonly MainViewModel _vm;
     private readonly Func<bool> _isExiting;
+    private readonly Action? _onHiddenToTray;
     private readonly NavigationView _nav;
     private readonly Grid _rootGrid;
     private readonly Grid _titleBar;
@@ -33,10 +34,11 @@ public sealed class MainWindow : Window
     private readonly Dictionary<int, FloatingWidgetWindow> _floatingWindows = new();
     private bool _syncingSelection;
 
-    public MainWindow(MainViewModel vm, string iconPath, Func<bool> isExiting)
+    public MainWindow(MainViewModel vm, string iconPath, Func<bool> isExiting, Action? onHiddenToTray = null)
     {
         _vm = vm;
         _isExiting = isExiting;
+        _onHiddenToTray = onHiddenToTray;
 
         Title = "Pulse";
         SystemBackdrop = new MicaBackdrop();
@@ -174,13 +176,17 @@ public sealed class MainWindow : Window
         Content = _rootGrid;
         SetTitleBar(_titleBar);
 
-        // Close exits cleanly when no tray icon is active.
+        // Keep the app alive in the system tray when pinned desktop widgets are open.
         AppWindow.Closing += (_, e) =>
         {
-            if (!_isExiting())
+            if (!_isExiting() && _floatingWindows.Count > 0)
             {
-                CloseFloatingWindows();
+                e.Cancel = true;
+                AppWindow.Hide();
+                _onHiddenToTray?.Invoke();
+                return;
             }
+            CloseFloatingWindows();
         };
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(_vm.ActiveRefreshMinutes) };
@@ -201,6 +207,7 @@ public sealed class MainWindow : Window
 
         SelectNavItem(_vm.CurrentPage);
         Render();
+        RestorePinnedWidgets();
     }
 
     public void RestoreFromTray()
@@ -209,16 +216,33 @@ public sealed class MainWindow : Window
         Activate();
     }
 
+    private void RestorePinnedWidgets()
+    {
+        foreach (var pinned in _vm.Preferences.PinnedWidgets.ToArray())
+        {
+            if (pinned.Index >= 0 && pinned.Index < _vm.Widgets.Count)
+            {
+                OpenFloatingWidget(pinned.Index);
+            }
+            else
+            {
+                _vm.UnpinWidget(pinned.Index);
+            }
+        }
+    }
+
     public void OpenFloatingWidget(int index)
     {
         if (index < 0 || index >= _vm.Widgets.Count) return;
         var widget = _vm.Widgets[index];
+        var state = _vm.EnsurePinnedWidget(index);
         if (!_floatingWindows.TryGetValue(index, out var win))
         {
             win = new FloatingWidgetWindow(
                 _vm,
                 index,
                 App.IconPath,
+                state,
                 onOpenDashboard: i =>
                 {
                     RestoreFromTray();
@@ -230,6 +254,14 @@ public sealed class MainWindow : Window
                     if (i >= 0 && i < _vm.Widgets.Count)
                     {
                         _vm.BeginEdit(WidgetConfigHelper.CloneConfig(_vm.Widgets[i].Config), i);
+                    }
+                },
+                onUnpinWidget: i =>
+                {
+                    _vm.UnpinWidget(i);
+                    if (_floatingWindows.TryGetValue(i, out var existing))
+                    {
+                        existing.Close();
                     }
                 });
             win.Closed += (_, _) => _floatingWindows.Remove(index);

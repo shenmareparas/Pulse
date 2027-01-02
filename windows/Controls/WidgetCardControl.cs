@@ -23,7 +23,8 @@ public sealed class WidgetCardControl : UserControl
         IReadOnlyDictionary<string, string> config,
         Report report,
         Size? fixedSize = null,
-        bool? forceDark = null)
+        bool? forceDark = null,
+        bool isDesktopWidget = false)
     {
         var family = config.GetValueOrDefault("Family", "Medium");
         var isSmall = family == "Small";
@@ -188,7 +189,7 @@ public sealed class WidgetCardControl : UserControl
         var padding = isCompact ? 12 : 16;
         var card = new Border
         {
-            CornerRadius = new CornerRadius(22),
+            CornerRadius = new CornerRadius(isDesktopWidget ? 8 : 22),
             Padding = new Thickness(padding),
             Child = stack
         };
@@ -198,18 +199,27 @@ public sealed class WidgetCardControl : UserControl
             "OLED" => new SolidColorBrush(Colors.Black),
             "Solid" => new SolidColorBrush(surface),
             "Gradient" => CreateGradient(surface, accent),
-            "Glass" => new SolidColorBrush(useDarkText
-                ? Color.FromArgb(165, 255, 255, 255)
-                : Color.FromArgb(140, 28, 34, 48)),
+            "Glass" => isDesktopWidget
+                ? new SolidColorBrush(Colors.Transparent)
+                : new SolidColorBrush(useDarkText
+                    ? Color.FromArgb(165, 255, 255, 255)
+                    : Color.FromArgb(140, 28, 34, 48)),
             _ => new SolidColorBrush(useDarkText
                 ? Color.FromArgb(245, 250, 251, 253)
                 : Color.FromArgb(240, 32, 35, 42))
         };
 
-        card.BorderBrush = new SolidColorBrush(useDarkText
-            ? Color.FromArgb(28, 0, 0, 0)
-            : Color.FromArgb(30, 255, 255, 255));
-        card.BorderThickness = new Thickness(1);
+        if (isDesktopWidget)
+        {
+            card.BorderThickness = new Thickness(0);
+        }
+        else
+        {
+            card.BorderBrush = new SolidColorBrush(useDarkText
+                ? Color.FromArgb(28, 0, 0, 0)
+                : Color.FromArgb(30, 255, 255, 255));
+            card.BorderThickness = new Thickness(1);
+        }
 
         if (fixedSize is Size sz)
         {

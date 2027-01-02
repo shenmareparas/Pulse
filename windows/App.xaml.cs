@@ -26,7 +26,11 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _mainWindow = new MainWindow(_viewModel, IconPath, () => _exiting);
+        _mainWindow = new MainWindow(
+            _viewModel,
+            IconPath,
+            isExiting: () => _exiting,
+            onHiddenToTray: () => _tray?.ShowHiddenToTrayNoticeOnce());
         _mainWindow.Activate();
 
         _tray = new TrayService(

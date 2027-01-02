@@ -162,6 +162,26 @@ public static class SettingsView
             "Mask earnings and hide account emails on screen",
             privacyToggle));
 
+        var startupToggle = new ToggleSwitch
+        {
+            IsOn = StartupService.IsEnabled,
+            OnContent = "On",
+            OffContent = "Off",
+            MinWidth = 70
+        };
+        startupToggle.Toggled += (_, _) =>
+        {
+            if (startupToggle.IsOn == StartupService.IsEnabled) return;
+            var (ok, message) = StartupService.SetEnabled(startupToggle.IsOn);
+            vm.SetStatusNotice(message);
+            if (!ok) startupToggle.IsOn = StartupService.IsEnabled;
+        };
+        root.Children.Add(SettingsCard(
+            "\uE7E8",
+            "Start with Windows",
+            "Launch Pulse automatically and restore pinned desktop widgets on sign-in",
+            startupToggle));
+
         // Earnings goal section
         root.Children.Add(SectionLabel("Earnings goal"));
 

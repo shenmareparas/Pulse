@@ -43,7 +43,7 @@ Each native UI starts a local subprocess for AdMob, SQLite and OAuth. The helper
   Copy-Item windows\bin\Release\net8.0-windows10.0.19041.0\win-x64\Pulse.pri windows\build\publish\resources.pri -Force
   .\windows\build\publish\Pulse.exe
   ```
-  In Settings, expand **Google Cloud setup** → **Import OAuth JSON…** to save your Desktop app OAuth JSON to `%USERPROFILE%\.pulse\client.json`, then choose **Connect account**. Use **Widgets** → overflow menu → **Open floating window** for always-on-top widgets.
+  In Settings, expand **Google Cloud setup** → **Import OAuth JSON…** to save your Desktop app OAuth JSON to `%USERPROFILE%\.pulse\client.json`, then choose **Connect account**. Windows widgets inherit **Currency** from Settings. Use **Widgets** → overflow menu → **Pin to desktop** for borderless, draggable desktop widgets with real translucent **Glass** acrylic that stay visible on Show Desktop and gestures (right-click for **Refresh**, **Always on top**, **Lock position**, **Edit widget**, **Open dashboard**, or **Remove from desktop**). Pinned widgets and their positions are saved in `preferences.json` and restored on launch; enable **Settings → Start with Windows** to launch Pulse automatically at sign-in. Closing the main window while widgets are pinned hides Pulse to the system tray (right-click the tray icon to open, refresh, or **Quit Pulse**).
 
 ## macOS dashboard
 

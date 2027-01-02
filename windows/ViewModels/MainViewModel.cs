@@ -55,6 +55,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsPrivacyOn => Config.GetValueOrDefault("Privacy", "Off") == "On";
 
+    public string SettingsCurrency =>
+        (IsEditing ? _previousConfig : Config).GetValueOrDefault("Currency", "USD");
+
+    public Dictionary<string, string> WithSettingsCurrency(IDictionary<string, string> config)
+    {
+        var copy = WidgetConfigHelper.CloneConfig(config);
+        copy["Currency"] = SettingsCurrency;
+        return copy;
+    }
+
     public int ActiveRefreshMinutes =>
         Config.GetValueOrDefault("Period", "Today") == "Today"
             ? Math.Max(1, Preferences.TodayRefreshMinutes)
@@ -162,6 +172,37 @@ public sealed partial class MainViewModel : ObservableObject
         _store.SavePreferences(Preferences);
         IntervalChanged?.Invoke();
         NotifyAll();
+    }
+
+    public PinnedDesktopWidget? GetPinnedWidget(int index) =>
+        Preferences.PinnedWidgets.FirstOrDefault(p => p.Index == index);
+
+    public PinnedDesktopWidget EnsurePinnedWidget(int index)
+    {
+        var existing = GetPinnedWidget(index);
+        if (existing is not null) return existing;
+        var created = new PinnedDesktopWidget { Index = index };
+        Preferences.PinnedWidgets.Add(created);
+        _store.SavePreferences(Preferences);
+        return created;
+    }
+
+    public void UpdatePinnedWidget(int index, int? x, int? y, bool alwaysOnTop, bool locked)
+    {
+        var entry = EnsurePinnedWidget(index);
+        entry.X = x;
+        entry.Y = y;
+        entry.AlwaysOnTop = alwaysOnTop;
+        entry.Locked = locked;
+        _store.SavePreferences(Preferences);
+    }
+
+    public void UnpinWidget(int index)
+    {
+        if (Preferences.PinnedWidgets.RemoveAll(p => p.Index == index) > 0)
+        {
+            _store.SavePreferences(Preferences);
+        }
     }
 
     public void SetReportQuery(string kind, string dim)
@@ -339,11 +380,13 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (version != _serial || i >= Widgets.Count) break;
             var item = Widgets[i];
+            var effectiveConfig = WidgetConfigHelper.CloneConfig(item.Config);
+            effectiveConfig["Currency"] = currency;
             var reuse = item.Config.GetValueOrDefault("Currency", "USD") == currency;
             try
             {
                 var next = await _reports.RequestAsync(
-                    item.Config,
+                    effectiveConfig,
                     op == "sync" && !reuse ? "sync" : "read",
                     "",
                     "network",
@@ -353,7 +396,7 @@ public sealed partial class MainViewModel : ObservableObject
 
                 if (i < Widgets.Count && ReferenceEquals(Widgets[i], item))
                 {
-                    Widgets[i] = new SavedWidget(item.Config, WidgetConfigHelper.StripSensitiveSnapshot(next));
+                    Widgets[i] = new SavedWidget(effectiveConfig, WidgetConfigHelper.StripSensitiveSnapshot(next));
                     changed = true;
                 }
             }
@@ -372,7 +415,7 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task<Report> FetchFloatingReportAsync(Dictionary<string, string> widgetConfig)
     {
         var report = await _reports.RequestAsync(
-            widgetConfig, "sync", "", "network", "AD_UNIT", settings: false, dashboard: false);
+            WithSettingsCurrency(widgetConfig), "sync", "", "network", "AD_UNIT", settings: false, dashboard: false);
         return WidgetConfigHelper.StripSensitiveSnapshot(report);
     }
 
@@ -391,6 +434,7 @@ public sealed partial class MainViewModel : ObservableObject
         DraftComponents = new WidgetComponents(draft.GetValueOrDefault("Parts", ""));
         var copy = WidgetConfigHelper.CloneConfig(draft);
         copy["Parts"] = DraftComponents.Parts;
+        copy["Currency"] = SettingsCurrency;
         Config = copy;
         NotifyAll();
     }
@@ -438,6 +482,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (index < 0 || index >= Widgets.Count) return;
         Widgets.RemoveAt(index);
         _store.SaveWidgets(Widgets);
+        Preferences.PinnedWidgets.RemoveAll(p => p.Index == index);
+        foreach (var p in Preferences.PinnedWidgets)
+        {
+            if (p.Index > index) p.Index--;
+        }
+        _store.SavePreferences(Preferences);
         NotifyAll();
     }
 
@@ -445,7 +495,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (index < 0 || index >= Widgets.Count) return;
         var widget = Widgets[index];
-        Config = WidgetConfigHelper.CloneConfig(widget.Config);
+        var next = WidgetConfigHelper.CloneConfig(widget.Config);
+        next["Currency"] = SettingsCurrency;
+        Config = next;
         _store.SaveDashboardConfig(Config);
         CurrentPage = Config.GetValueOrDefault("Destination", "Overview");
         IsEditing = false;
