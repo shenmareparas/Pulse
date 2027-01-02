@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="tile">
+      <rect x="32" y="32" width="960" height="960" rx="220"/>
+    </clipPath>
+    <linearGradient id="blue" x2="25%" y2="100%">
+      <stop stop-color="#507BFF"/>
+      <stop offset="1" stop-color="#0A208A"/>
+    </linearGradient>
+    <linearGradient id="green" x2="0%" y2="100%">
+      <stop stop-color="#00D4B2"/>
+      <stop offset="1" stop-color="#007BA7"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="url(#blue)"/>
+    <path d="M0 395 C245 310 411 702 716 528 C867 442 917 260 1024 218 V1024 H0Z" fill="#008BCB"/>
+    <path d="M0 860 C300 810 348 510 674 554 C839 577 937 701 1024 742 V1024 H0Z" fill="url(#green)"/>
+    <path d="M222 499 H326 L406 283 C422 239 483 242 495 287 L593 608 L647 470 Q659 440 691 440 H802 A46 46 0 0 1 802 532 H722 L630 760 C614 801 554 797 542 755 L446 438 L401 560 Q390 591 357 591 H222 A46 46 0 0 1 222 499Z" transform="translate(0 18)" fill="#002655" opacity=".2"/>
+    <path d="M222 499 H326 L406 283 C422 239 483 242 495 287 L593 608 L647 470 Q659 440 691 440 H802 A46 46 0 0 1 802 532 H722 L630 760 C614 801 554 797 542 755 L446 438 L401 560 Q390 591 357 591 H222 A46 46 0 0 1 222 499Z" fill="white" stroke-linejoin="round"/>
+  </g>
+</svg>
