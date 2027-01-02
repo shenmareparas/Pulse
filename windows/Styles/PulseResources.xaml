@@ -1,0 +1,36 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="PulsePanelBackground" Color="#B0FFFFFF" />
+            <SolidColorBrush x:Key="PulsePanelBorder" Color="#14000000" />
+            <SolidColorBrush x:Key="PulseTealBrush" Color="#16B891" />
+            <SolidColorBrush x:Key="PulseGainBrush" Color="#15803D" />
+            <SolidColorBrush x:Key="PulseGainBgBrush" Color="#1F16A34A" />
+            <SolidColorBrush x:Key="PulseLossBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="PulseLossBgBrush" Color="#1FDC2626" />
+            <SolidColorBrush x:Key="PulseFilterPillBg" Color="#BFFFFFFF" />
+            <SolidColorBrush x:Key="PulseFilterActiveBg" Color="#2916B891" />
+            <SolidColorBrush x:Key="PulseChartGridBrush" Color="#22000000" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#202020" />
+            <SolidColorBrush x:Key="PulsePanelBackground" Color="#A620232A" />
+            <SolidColorBrush x:Key="PulsePanelBorder" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="PulseTealBrush" Color="#2DD4BF" />
+            <SolidColorBrush x:Key="PulseGainBrush" Color="#4ADE80" />
+            <SolidColorBrush x:Key="PulseGainBgBrush" Color="#2622C55E" />
+            <SolidColorBrush x:Key="PulseLossBrush" Color="#F87171" />
+            <SolidColorBrush x:Key="PulseLossBgBrush" Color="#26EF4444" />
+            <SolidColorBrush x:Key="PulseFilterPillBg" Color="#A62B2F38" />
+            <SolidColorBrush x:Key="PulseFilterActiveBg" Color="#332DD4BF" />
+            <SolidColorBrush x:Key="PulseChartGridBrush" Color="#24FFFFFF" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <CornerRadius x:Key="PulsePanelCornerRadius">18</CornerRadius>
+    <CornerRadius x:Key="PulseWidgetCornerRadius">22</CornerRadius>
+    <Thickness x:Key="PulsePanelPadding">20</Thickness>
+</ResourceDictionary>

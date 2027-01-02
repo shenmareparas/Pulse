@@ -37,7 +37,13 @@ Reports, widget snapshots, app names, and preferences are local and unencrypted.
 Each native UI starts a local subprocess for AdMob, SQLite and OAuth. The helper uses stdin and stdout for JSON and exits after each request. No hosted service is required.
 
 * Pulse runs on macOS 14 or later. Build with Xcode 26 or later for the Liquid Glass SDK, XcodeGen and Python 3.12. For local use run `PYTHON=python3.12 mac/build.sh` from the repository root. Without TEAM_ID the build uses ad hoc signing. Widget data sharing may require team signing. For a team build, register the app, extension and shared app group from mac/project.yml and the entitlements, changing the identifiers consistently if necessary. Run `TEAM_ID=YOUR_TEAM PYTHON=python3.12 mac/build.sh`. The script targets mac/build/Pulse-macOS.zip. Use the toolbar to switch periods, mask earnings or refresh (⌘R). Hover over the chart for daily values. On macOS 26 and later the app uses native Liquid Glass controls. In WidgetKit choose the saved design by its one-based position. Keep the app open for network updates. WidgetKit reads the last shared snapshot.
-* Windows x64 requires Windows 10 version 2004 or later, Visual Studio with Windows App SDK tooling, .NET 8 and Python 3.12 with the py launcher. Run `./windows/build.ps1` in PowerShell. The intended output is an unpackaged portable folder and windows/build/Pulse-Windows.zip. Use Open in Widgets for floating windows. Double-click the tray icon to restore the dashboard.
+* Windows x64 requires Windows 10 version 2004 or later, Visual Studio 18 with the **WinUI application development** workload (`MSBuild.exe` and PRI tasks), .NET SDK and Python 3.11+ (with `tzdata`, `google-auth-oauthlib`, `keyring`, and `pyinstaller` in `desktop/.venv`). Run `./windows/build.ps1` in PowerShell for the packaged portable folder and `windows/build/Pulse-Windows.zip`, or run `dotnet test windows/Pulse.Tests/Pulse.Tests.csproj` for the C# core tests. For a direct self-contained WinUI 3 publish using Visual Studio `MSBuild.exe`:
+  ```powershell
+  & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" windows\Pulse.csproj /t:Publish /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir="$PWD\windows\build\publish\" /v:minimal
+  Copy-Item windows\bin\Release\net8.0-windows10.0.19041.0\win-x64\Pulse.pri windows\build\publish\resources.pri -Force
+  .\windows\build\publish\Pulse.exe
+  ```
+  In Settings, expand **Google Cloud setup** → **Import OAuth JSON…** to save your Desktop app OAuth JSON to `%USERPROFILE%\.pulse\client.json`, then choose **Connect account**. Use **Widgets** → overflow menu → **Open floating window** for always-on-top widgets.
 
 ## macOS dashboard
 
